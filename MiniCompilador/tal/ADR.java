@@ -1,3 +1,4 @@
+
 package tal;
 
 import static tal.Token.Type.*;
@@ -35,12 +36,14 @@ private void declaracion()
         case INTEGER:
             tokenRead(INTEGER);
             tokenRead(ID);
+            codeVariableInteger();
             declaracion();
             break;
 
         case STRING:
             tokenRead(STRING);
             tokenRead(ID);
+            codeVariableString();
             declaracion();
             break;
     }
@@ -48,6 +51,190 @@ private void declaracion()
 
 private void bloque()
 {
+    switch(tokenType()){
+        case ID:
+            asignacion();
+            bloque();
+            break;
+
+        case PRINT:
+            impresion();
+            bloque();
+            break;
+
+        case IF:
+            condicion();
+            bloque();
+            break;
+
+        case WHILE:
+            iteracion();
+            bloque();
+            break;
+    }
+}
+
+private void asignacion(){
+    tokenRead(ID);
+    codeVariableAssignment();
+    tokenRead(ASIGN);
+    expresion();
+    codeAssignment();
+}
+
+private void impresion(){
+    tokenRead(PRINT);
+    expresion();
+    codePrint();
+}
+
+private void condicion(){
+    tokenRead(IF);
+    expresion();
+    codeIf();
+    bloque();
+    sino();
+    tokenRead(END);
+    codeEnd();
+}
+
+private void sino(){
+    if(tokenType() == ELSE ){
+        tokenRead(ELSE);
+        codeElse();
+        bloque();
+    }
+}
+
+private void iteracion(){
+    tokenRead(WHILE);
+    codeWhile();
+    expresion();
+    codeIf();
+    bloque();
+    tokenRead(END);
+    codeEnd();
+}
+
+private void expresion(){
+    vor();
+    vor1();
+}
+
+private void vor(){
+    vand();
+    vand1();
+}
+
+private void vor1(){
+    if(tokenType() == OR){
+        tokenRead(OR);
+        vor();
+        codeOperator("||");
+        vor1();
+    }
+}
+
+private void vand(){
+    if(tokenType() == NEG){
+        tokenRead(NEG);
+        vrel();
+        codeOperator("!");
+        vrel1();
+    }else{
+        vrel();
+        vrel1();
+    }
+}
+
+private void vand1(){
+    if(tokenType() == AND){
+        tokenRead(AND);
+        vand();
+        codeOperator("&&");
+        vand1();
+    }
+}
+
+private void vrel(){
+    if(tokenType() == SUM ){
+        String op = tokenName();
+        tokenRead(SUM);
+
+        vsum();
+
+        if(op.equals("-")){
+            codeOperator("-1");
+        }
+
+        vsum1();
+    }else{
+        vsum();
+        vsum1();
+    }
+}
+
+private void vrel1(){
+    if(tokenType() == REL){
+        String op = tokenName();
+        tokenRead(REL);
+        vrel();
+        codeOperator(op);
+    }
+}
+
+private void vsum(){
+    vmull();
+    vmul1();
+}
+
+private void vsum1(){
+    if(tokenType() == SUM){
+        String op = tokenName();
+        tokenRead(SUM);
+        vsum();
+        codeOperator(op);
+        vsum1();
+    }
+}
+
+private void vmull(){
+    if(tokenType() == IPAR){
+        tokenRead(IPAR);
+        expresion();
+        tokenRead(DPAR);
+    }else{
+        valor();
+    }
+}
+
+private void vmul1(){
+    if(tokenType() == MUL){
+        String op = tokenName();
+        tokenRead(MUL);
+        vmull();
+        codeOperator(op);
+        vmul1();
+    }
+}
+
+private void valor (){
+    switch(tokenType()){
+        case ID:
+            tokenRead(ID);
+            codeVariableExpression();
+            break;
+
+        case INTVAL:
+            tokenRead(INTVAL);
+            codeInteger();
+            break;
+
+        default:
+            tokenRead(STRVAL);
+            codeString();
+            break;
+    }
 }
 
 } // ADR

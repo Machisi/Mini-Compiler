@@ -13,10 +13,11 @@ private final StringBuilder m_name = new StringBuilder();
 private Token m_token;
 private Runnable m_state, m_start;
 
-
-@param fichero 
-@throws IOException .
-
+/**
+ * Crea un analizador léxico.
+ * @param fichero Fichero de texto a analizar.
+ * @throws IOException Si ocurre un error al abrir el fichero.
+ */
 public ALex(String fichero) throws IOException
 {
     m_is = new BufferedReader(new FileReader(fichero));
@@ -194,7 +195,7 @@ public final boolean isSpaceChar()
 }
 
 
- * @return 
+ 
 
 public final boolean isEofChar()
 {
